@@ -1,46 +1,44 @@
-# Compiler and flags
 CXX := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -O2
 
-# Directories
 SRC_DIR := src
 BUILD_DIR := build
-BIN := tuido
+BIN_DIR := bin
+APP_NAME := tuido
+CMD_NAME := td
+BIN := $(BIN_DIR)/$(APP_NAME)
 
-# Source and object files
 SRC := $(wildcard $(SRC_DIR)/*.cpp)
 OBJ := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRC))
 
-# Default target
 all: $(BIN)
 
-# Link step
-$(BIN): $(OBJ)
-	@echo "Linking $@..."
+$(BIN): $(OBJ) | $(BIN_DIR)
+	@echo "Linking $(APP_NAME)..."
 	$(CXX) $(OBJ) -o $@
 
-# Compile step
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BUILD_DIR)
 	@echo "Compiling $<..."
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-# Create build directory if missing
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-# Clean compiled files
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
+
 clean:
-	rm -rf $(BUILD_DIR) $(BIN)
+	rm -rf $(BUILD_DIR) $(BIN_DIR)
 
-# Install to /usr/local/bin (requires sudo)
 install: $(BIN)
-	sudo cp $(BIN) /usr/local/bin/
-	@echo "Installed 'tuido' to /usr/local/bin/"
+	@echo "Installing $(CMD_NAME) to /usr/local/bin..."
+	sudo cp $(BIN) /usr/local/bin/$(CMD_NAME)
+	sudo chmod +x /usr/local/bin/$(CMD_NAME)
+	@echo "Installed successfully. You can now run '$(CMD_NAME) -l'"
 
-# Uninstall
 uninstall:
-	sudo rm -f /usr/local/bin/tuido
-	@echo "Removed 'tuido' from /usr/local/bin/"
+	@echo "Removing /usr/local/bin/$(CMD_NAME)..."
+	sudo rm -f /usr/local/bin/$(CMD_NAME)
+	@echo "Uninstalled successfully."
 
-# Phony targets (not actual files)
 .PHONY: all clean install uninstall
